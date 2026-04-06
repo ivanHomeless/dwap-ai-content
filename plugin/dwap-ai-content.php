@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name:       DWAP AI Content
- * Plugin URI:        https://github.com/dmitry/dwap-ai-content
+ * Plugin URI:        https://github.com/ivanHomeless/dwap-ai-content
  * Description:       AI-powered SEO article generator with automatic image creation. Supports OpenRouter, Polza.ai, Pixazo and custom OpenAI-compatible providers.
  * Version:           1.0.0
  * Requires at least: 5.0
  * Requires PHP:      8.2
  * Author:            Dmitry
- * Author URI:        https://dmitra.com
+ * Author URI:        https://github.com/ivanHomeless/
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       dwap-ai-content
