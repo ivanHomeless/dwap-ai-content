@@ -1,0 +1,26 @@
+{
+	"name": "dmitra/dwap-ai-content",
+	"description": "AI-powered SEO article generator for WordPress",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"autoload": {
+		"psr-4": {
+			"DWAP\\": "includes/"
+		}
+	},
+	"require": {
+		"php": ">=8.2",
+		"openai-php/client": "^0.19",
+		"guzzlehttp/guzzle": "^7.0",
+		"php-http/guzzle7-adapter": "^1.0"
+	},
+	"require-dev": {
+		"wp-coding-standards/wpcs": "^3.0",
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	}
+}

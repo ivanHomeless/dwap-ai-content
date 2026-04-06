@@ -1,0 +1,41 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      - name: Install Composer dependencies
+        run: |
+          cd plugin
+          composer install --no-dev --optimize-autoloader --no-interaction
+
+      - name: Build plugin zip
+        run: |
+          PLUGIN_SLUG="dwap-ai-content"
+          VERSION=${GITHUB_REF_NAME#v}
+          mkdir -p build/${PLUGIN_SLUG}
+          cp -r plugin/* build/${PLUGIN_SLUG}/
+          rm -f build/${PLUGIN_SLUG}/composer.json build/${PLUGIN_SLUG}/composer.lock
+          cd build
+          zip -r ../${PLUGIN_SLUG}-${VERSION}.zip ${PLUGIN_SLUG}/
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dwap-ai-content-*.zip
+          generate_release_notes: true
