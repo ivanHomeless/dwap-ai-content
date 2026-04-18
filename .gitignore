@@ -82,5 +82,5 @@ docker-data/
 
 # Docs
 .claude
-.CLAUDE.md
+CLAUDE.md
 docs/
