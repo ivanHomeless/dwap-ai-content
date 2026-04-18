@@ -3,6 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 $options = wp_parse_args( get_option( 'dwap_options', array() ), \DWAP\Admin::get_defaults() );
+$is_openrouter = 'openrouter' === $options['text_provider'];
 ?>
 <div class="wrap dwap-wrap">
 	<h1><?php esc_html_e( 'Text Generation Settings', 'dwap-ai-content' ); ?></h1>
@@ -11,6 +12,14 @@ $options = wp_parse_args( get_option( 'dwap_options', array() ), \DWAP\Admin::ge
 
 	<form method="post" action="options.php">
 		<?php settings_fields( 'dwap_text_settings' ); ?>
+
+		<?php // Per-provider API key storage. ?>
+		<input type="hidden" name="dwap_options[text_api_key_openrouter]" id="dwap-text-api-key-openrouter"
+			   value="<?php echo esc_attr( $options['text_api_key_openrouter'] ); ?>" />
+		<input type="hidden" name="dwap_options[text_api_key_polza]" id="dwap-text-api-key-polza"
+			   value="<?php echo esc_attr( $options['text_api_key_polza'] ); ?>" />
+		<input type="hidden" name="dwap_options[text_api_key_custom]" id="dwap-text-api-key-custom"
+			   value="<?php echo esc_attr( $options['text_api_key_custom'] ); ?>" />
 
 		<table class="form-table">
 			<tr>
@@ -94,7 +103,8 @@ $options = wp_parse_args( get_option( 'dwap_options', array() ), \DWAP\Admin::ge
 							   class="regular-text"
 							   placeholder="e.g. google/gemma-3-27b-it"
 						/>
-						<button type="button" class="button" id="dwap-fetch-text-models">
+						<button type="button" class="button dwap-openrouter-only" id="dwap-fetch-text-models"
+							style="<?php echo ! $is_openrouter ? 'display:none;' : ''; ?>">
 							<?php esc_html_e( 'Fetch Models', 'dwap-ai-content' ); ?>
 						</button>
 					</div>
@@ -102,7 +112,30 @@ $options = wp_parse_args( get_option( 'dwap_options', array() ), \DWAP\Admin::ge
 						<select id="dwap-text-models-select" size="10" style="width:100%; max-width:500px;"></select>
 					</div>
 					<p class="description">
-						<?php esc_html_e( 'Model ID to use for text generation. Click "Fetch Models" for OpenRouter to load available free models.', 'dwap-ai-content' ); ?>
+						<?php esc_html_e( 'Model ID to use for text generation.', 'dwap-ai-content' ); ?>
+					</p>
+					<p class="description dwap-openrouter-only" style="<?php echo ! $is_openrouter ? 'display:none;' : ''; ?>">
+						<?php esc_html_e( 'Recommended free models for articles in Russian:', 'dwap-ai-content' ); ?>
+						<code>google/gemma-3-27b-it:free</code> (<?php esc_html_e( 'stable, universal', 'dwap-ai-content' ); ?>),
+						<code>openai/gpt-oss-120b:free</code> (<?php esc_html_e( 'deep reasoning', 'dwap-ai-content' ); ?>),
+						<code>stepfun/step-3.5-flash:free</code> (<?php esc_html_e( 'fast', 'dwap-ai-content' ); ?>),
+						<code>nvidia/nemotron-3-super-120b-a12b:free</code> (<?php esc_html_e( 'long context', 'dwap-ai-content' ); ?>),
+						<code>z-ai/glm-4.5-air:free</code> (<?php esc_html_e( 'best style, may be rate-limited', 'dwap-ai-content' ); ?>)
+					</p>
+				</td>
+			</tr>
+
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Tag Handling', 'dwap-ai-content' ); ?></th>
+				<td>
+					<label>
+						<input type="hidden" name="dwap_options[tags_auto_create]" value="0" />
+						<input type="checkbox" name="dwap_options[tags_auto_create]" value="1"
+							<?php checked( ! empty( $options['tags_auto_create'] ), true ); ?> />
+						<?php esc_html_e( 'Auto-create missing tags', 'dwap-ai-content' ); ?>
+					</label>
+					<p class="description">
+						<?php esc_html_e( 'When enabled, tags suggested by the AI that do not yet exist will be created automatically. When disabled (default), unknown tags are ignored.', 'dwap-ai-content' ); ?>
 					</p>
 				</td>
 			</tr>

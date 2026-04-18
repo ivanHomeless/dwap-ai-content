@@ -28,6 +28,7 @@ $pages   = ceil( $total / $per_page );
 					<th><?php esc_html_e( 'Tokens', 'dwap-ai-content' ); ?></th>
 					<th><?php esc_html_e( 'Post', 'dwap-ai-content' ); ?></th>
 					<th><?php esc_html_e( 'Error', 'dwap-ai-content' ); ?></th>
+					<th><?php esc_html_e( 'Raw', 'dwap-ai-content' ); ?></th>
 					<th><?php esc_html_e( 'Date', 'dwap-ai-content' ); ?></th>
 				</tr>
 			</thead>
@@ -63,6 +64,16 @@ $pages   = ceil( $total / $per_page );
 								—
 							<?php endif; ?>
 						</td>
+						<td>
+							<?php if ( ! empty( $log->raw_response ) ) : ?>
+								<button type="button" class="button button-small dwap-show-raw"
+										data-raw="<?php echo esc_attr( $log->raw_response ); ?>">
+									<?php esc_html_e( 'View', 'dwap-ai-content' ); ?>
+								</button>
+							<?php else : ?>
+								—
+							<?php endif; ?>
+						</td>
 						<td><?php echo esc_html( $log->created_at ); ?></td>
 					</tr>
 				<?php endforeach; ?>
@@ -87,3 +98,26 @@ $pages   = ceil( $total / $per_page );
 		<?php endif; ?>
 	<?php endif; ?>
 </div>
+
+<div id="dwap-raw-modal" style="display:none; position:fixed; top:5%; left:10%; right:10%; bottom:5%; background:#fff; border:1px solid #ccc; z-index:100000; padding:20px; overflow:auto; box-shadow:0 4px 24px rgba(0,0,0,.2);">
+	<button type="button" id="dwap-raw-close" class="button" style="float:right;"><?php esc_html_e( 'Close', 'dwap-ai-content' ); ?></button>
+	<h2 style="margin-top:0;"><?php esc_html_e( 'Raw AI response', 'dwap-ai-content' ); ?></h2>
+	<pre id="dwap-raw-body" style="white-space:pre-wrap; word-break:break-word; background:#f5f5f5; padding:12px; max-height:80vh; overflow:auto;"></pre>
+</div>
+
+<script>
+(function() {
+	document.querySelectorAll('.dwap-show-raw').forEach(function(btn) {
+		btn.addEventListener('click', function() {
+			document.getElementById('dwap-raw-body').textContent = this.getAttribute('data-raw');
+			document.getElementById('dwap-raw-modal').style.display = 'block';
+		});
+	});
+	var closeBtn = document.getElementById('dwap-raw-close');
+	if (closeBtn) {
+		closeBtn.addEventListener('click', function() {
+			document.getElementById('dwap-raw-modal').style.display = 'none';
+		});
+	}
+})();
+</script>

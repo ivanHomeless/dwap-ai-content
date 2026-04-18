@@ -46,6 +46,9 @@ $next    = wp_next_scheduled( 'dwap_scheduled_generation' );
 				</th>
 				<td>
 					<select name="dwap_options[schedule_frequency]" id="dwap-frequency">
+						<option value="10min" <?php selected( $options['schedule_frequency'], '10min' ); ?>>
+							<?php esc_html_e( 'Every 10 minutes', 'dwap-ai-content' ); ?>
+						</option>
 						<option value="hourly" <?php selected( $options['schedule_frequency'], 'hourly' ); ?>>
 							<?php esc_html_e( 'Hourly', 'dwap-ai-content' ); ?>
 						</option>
@@ -62,10 +65,27 @@ $next    = wp_next_scheduled( 'dwap_scheduled_generation' );
 				</td>
 			</tr>
 			<tr>
-				<th scope="row">
-					<label for="dwap-count"><?php esc_html_e( 'Articles per Run', 'dwap-ai-content' ); ?></label>
-				</th>
-				<td>
+			        <th scope="row">
+			                <label for="dwap-rss-urls"><?php esc_html_e( 'RSS Feed URLs', 'dwap-ai-content' ); ?></label>
+			        </th>
+			        <td>
+			                <?php
+			                $rss_urls_value = ! empty( $options['rss_feed_urls'] )
+			                        ? $options['rss_feed_urls']
+			                        : ( $options['rss_feed_url'] ?? '' );
+			                ?>
+			                <textarea name="dwap_options[rss_feed_urls]" id="dwap-rss-urls"
+			                          rows="4" class="large-text code"
+			                          placeholder="https://example.com/feed&#10;https://another.com/rss"><?php echo esc_textarea( $rss_urls_value ); ?></textarea>
+			                <p class="description">
+			                        <?php esc_html_e( 'Optional. One URL per line — tried in order. When all feeds are exhausted, the prompt falls back to its built-in topic list.', 'dwap-ai-content' ); ?>
+			                </p>
+			        </td>
+			</tr>
+			<tr>
+			        <th scope="row">
+			                <label for="dwap-count"><?php esc_html_e( 'Articles per Run', 'dwap-ai-content' ); ?></label>
+			        </th>				<td>
 					<input type="number" name="dwap_options[schedule_count]" id="dwap-count"
 						   value="<?php echo esc_attr( $options['schedule_count'] ); ?>"
 						   min="1" max="10" class="small-text" />

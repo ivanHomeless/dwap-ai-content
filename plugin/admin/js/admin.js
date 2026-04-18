@@ -26,7 +26,30 @@
 		}
 	}
 
+	/**
+	 * Swap API key when provider changes.
+	 * Saves current key to hidden per-provider field, loads new provider's key.
+	 */
+	function swapApiKey(type, oldProvider, newProvider) {
+		var $keyInput = $('#dwap-' + type + '-api-key');
+		if (!$keyInput.length) return;
+
+		// Save current key to old provider's hidden field.
+		var $oldHidden = $('#dwap-' + type + '-api-key-' + oldProvider);
+		if ($oldHidden.length) {
+			$oldHidden.val($keyInput.val());
+		}
+
+		// Load new provider's key.
+		var $newHidden = $('#dwap-' + type + '-api-key-' + newProvider);
+		$keyInput.val($newHidden.length ? $newHidden.val() : '');
+	}
+
 	$(document).ready(function () {
+
+		// Track current provider for key swapping.
+		var currentTextProvider = $('#dwap-text-provider').val();
+		var currentImageProvider = $('#dwap-image-provider').val();
 
 		// Toggle custom URL field based on provider selection.
 		$('.dwap-provider-select').on('change', function () {
@@ -38,17 +61,30 @@
 			}
 		});
 
-		// Update provider links on select change.
+		// Text provider change: link, key swap, OpenRouter-only elements.
 		$('#dwap-text-provider').on('change', function () {
-			updateProviderLink('text', $(this).val());
-		});
-		$('#dwap-image-provider').on('change', function () {
-			updateProviderLink('image', $(this).val());
+			var newProvider = $(this).val();
+			updateProviderLink('text', newProvider);
+			swapApiKey('text', currentTextProvider, newProvider);
+			currentTextProvider = newProvider;
+
+			// Show/hide OpenRouter-only elements.
+			if (newProvider === 'openrouter') {
+				$('.dwap-openrouter-only').show();
+			} else {
+				$('.dwap-openrouter-only').hide();
+				$('#dwap-text-models-list').hide();
+			}
 		});
 
-		// Toggle Pixazo model dropdown vs text input.
+		// Image provider change: link, key swap, Pixazo model toggle.
 		$('#dwap-image-provider').on('change', function () {
-			if ($(this).val() === 'pixazo') {
+			var newProvider = $(this).val();
+			updateProviderLink('image', newProvider);
+			swapApiKey('image', currentImageProvider, newProvider);
+			currentImageProvider = newProvider;
+
+			if (newProvider === 'pixazo') {
 				$('#dwap-pixazo-models').show();
 				$('#dwap-image-model-pixazo').prop('disabled', false);
 				$('#dwap-other-image-model').hide();
@@ -61,7 +97,28 @@
 			}
 		});
 
-		// Fetch models button (OpenRouter).
+		// Before form submit: sync current key to hidden field.
+		$('form').on('submit', function () {
+			var $textKey = $('#dwap-text-api-key');
+			var $textProvider = $('#dwap-text-provider');
+			if ($textKey.length && $textProvider.length) {
+				var $hidden = $('#dwap-text-api-key-' + $textProvider.val());
+				if ($hidden.length) {
+					$hidden.val($textKey.val());
+				}
+			}
+
+			var $imageKey = $('#dwap-image-api-key');
+			var $imageProvider = $('#dwap-image-provider');
+			if ($imageKey.length && $imageProvider.length) {
+				var $hidden = $('#dwap-image-api-key-' + $imageProvider.val());
+				if ($hidden.length) {
+					$hidden.val($imageKey.val());
+				}
+			}
+		});
+
+		// Fetch models button (OpenRouter only).
 		$('#dwap-fetch-text-models').on('click', function () {
 			var $btn = $(this);
 			var $list = $('#dwap-text-models-list');
@@ -104,15 +161,22 @@
 			var $btn = $(this);
 			var $status = $('#dwap-generate-status');
 			var promptId = $('#dwap-prompt-select').val();
+			var manualTopic = $('#dwap-manual-topic').val() || '';
 
 			$btn.prop('disabled', true);
 			$status.text(dwapAjax.i18n?.generating || 'Generating...');
 
-			$.post(dwapAjax.ajaxUrl, {
-				action: 'dwap_generate_article',
-				nonce: dwapAjax.nonce,
-				prompt_id: promptId
-			}, function (response) {
+			$.ajax({
+				url: dwapAjax.ajaxUrl,
+				method: 'POST',
+				timeout: 300000, // 5 min — generation includes text + image + retries.
+				data: {
+					action: 'dwap_generate_article',
+					nonce: dwapAjax.nonce,
+					prompt_id: promptId,
+					topic: manualTopic
+				}
+			}).done(function (response) {
 				$btn.prop('disabled', false);
 
 				if (response.success) {

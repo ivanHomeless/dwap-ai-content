@@ -7,9 +7,10 @@
 
 ## Бизнес-контекст
 
-- Бизнес-карточка: `../../business/projects/dmitra_i-wp-ai-plugin.md`
-- План статьи для Дзен: `../../business/content/blog/dmitra_i-wp-ai-plugin-plan.md`
-- План реализации: `docs/implementation-plan.md`
+- Бизнес-карточка: `../../../business/labs/dmitra_i-wp-ai-plugin/README.md`
+- Идеи: `../../../business/labs/dmitra_i-wp-ai-plugin/notes/ideas.md`
+- Задачи: `../../../business/labs/dmitra_i-wp-ai-plugin/tasks/`
+- План статьи для Дзен: `../../../business/content/blog/zen-wp-ai-plugin-plan.md`
 
 ## Стек
 

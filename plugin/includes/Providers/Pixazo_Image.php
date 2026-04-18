@@ -24,68 +24,17 @@ class Pixazo_Image implements Image_Provider_Interface {
 	 */
 	private const MODELS = array(
 		'flux-schnell' => array(
-			'name'       => 'Flux Schnell',
-			'endpoint'   => 'https://gateway.pixazo.ai/flux-1-schnell/v1/getData',
-			'url_field'  => 'output',          // {"output": "https://..."}
-			'defaults'   => array(
-				'num_steps' => 4,
-				'seed'      => 0,              // 0 = random
-				'width'     => 1024,
-				'height'    => 768,
-			),
+		        'name'       => 'Flux Schnell (Free)',
+		        'endpoint'   => 'https://gateway.pixazo.ai/flux-1-schnell/v1/getData',
+		        'url_field'  => 'output',          // {"output": "https://..."}
+		        'defaults'   => array(
+		                'num_steps' => 4,
+		                'seed'      => 0,              // 0 = random
+		                'width'     => 1024,
+		                'height'    => 1024,
+		        ),
 		),
-		'sd3' => array(
-			'name'       => 'Stable Diffusion 3',
-			'endpoint'   => 'https://gateway.pixazo.ai/sd3/v1/getData',
-			'url_field'  => 'output',          // {"output": "https://..."}
-			'defaults'   => array(
-				'steps'           => 28,
-				'cfg'             => 4.0,
-				'aspect_ratio'    => '3:2',
-				'output_format'   => 'jpg',
-				'output_quality'  => 90,
-				'prompt_strength' => 0.85,
-			),
-		),
-		'sd3-5' => array(
-			'name'       => 'Stable Diffusion 3.5',
-			'endpoint'   => 'https://gateway.pixazo.ai/sd3-5/v1/r-sd-3-5-large',
-			'url_field'  => 'image_url',       // {"image_url": "https://...", "status": "scheduled"}
-			'defaults'   => array(
-				'steps'           => 40,
-				'cfg'             => 4.5,
-				'aspect_ratio'    => '1:1',
-				'output_format'   => 'webp',
-				'output_quality'  => 90,
-				'prompt_strength' => 0.85,
-			),
-		),
-		'sdxl' => array(
-			'name'       => 'SDXL v1.0',
-			'endpoint'   => 'https://gateway.pixazo.ai/getImage/v1/getSDXLImage',
-			'url_field'  => 'imageUrl',        // {"imageUrl": "https://..."}
-			'defaults'   => array(
-				'num_steps'      => 20,
-				'guidance_scale' => 5,
-				'seed'           => 0,
-				'width'          => 1024,
-				'height'         => 1024,
-			),
-		),
-		'sdxl-lightning' => array(
-			'name'       => 'SDXL Lightning',
-			'endpoint'   => 'https://gateway.pixazo.ai/sdxl_lightning/getImage/v1/getSDXLImage',
-			'url_field'  => 'imageUrl',        // {"imageUrl": "https://..."}
-			'defaults'   => array(
-				'num_steps' => 20,
-				'guidance'  => 5,
-				'seed'      => 0,
-				'width'     => 1024,
-				'height'    => 1024,
-			),
-		),
-	);
-
+		);
 	public function __construct( string $api_key, string $model = 'flux-schnell' ) {
 		$this->api_key = $api_key;
 		$this->model   = $model;
@@ -99,7 +48,7 @@ class Pixazo_Image implements Image_Provider_Interface {
 	public static function get_available_models(): array {
 		$models = array();
 		foreach ( self::MODELS as $id => $config ) {
-			$models[ $id ] = $config['name'] . ' (Free)';
+			$models[ $id ] = $config['name'];
 		}
 		return $models;
 	}
@@ -136,7 +85,7 @@ class Pixazo_Image implements Image_Provider_Interface {
 					'Ocp-Apim-Subscription-Key' => $api_key,
 				),
 				'body'    => wp_json_encode( $request_body ),
-				'timeout' => 120,
+				'timeout' => 60,
 			) );
 
 			if ( is_wp_error( $response ) ) {

@@ -42,11 +42,24 @@ class Logger {
 		$update = array();
 		$format = array();
 
-		foreach ( array( 'status', 'text_provider', 'text_model', 'image_provider', 'image_model', 'error_message' ) as $field ) {
+		foreach ( array( 'status', 'text_provider', 'text_model', 'image_provider', 'image_model' ) as $field ) {
 			if ( isset( $data[ $field ] ) ) {
 				$update[ $field ] = sanitize_text_field( $data[ $field ] );
 				$format[]         = '%s';
 			}
+		}
+
+		foreach ( array( 'error_message', 'image_prompt' ) as $field ) {
+			if ( isset( $data[ $field ] ) ) {
+				$update[ $field ] = sanitize_textarea_field( $data[ $field ] );
+				$format[]         = '%s';
+			}
+		}
+
+		// raw_response stores verbatim AI output — no sanitization to preserve backticks/HTML/fences for debugging.
+		if ( isset( $data['raw_response'] ) ) {
+			$update['raw_response'] = (string) $data['raw_response'];
+			$format[]               = '%s';
 		}
 
 		if ( isset( $data['post_id'] ) ) {

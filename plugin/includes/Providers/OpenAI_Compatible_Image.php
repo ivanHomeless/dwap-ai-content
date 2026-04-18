@@ -32,6 +32,7 @@ class OpenAI_Compatible_Image implements Image_Provider_Interface {
 		$client = OpenAI::factory()
 			->withApiKey( $this->api_key )
 			->withBaseUri( $this->base_url )
+			->withHttpClient( new \GuzzleHttp\Client( array( 'timeout' => 60 ) ) )
 			->make();
 
 		$request_params = array(

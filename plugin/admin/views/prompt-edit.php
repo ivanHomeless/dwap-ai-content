@@ -9,10 +9,10 @@ $prompt = $is_new ? null : \DWAP\Prompt_Manager::get( absint( $_GET['edit'] ) );
 // Handle save.
 if ( isset( $_POST['dwap_save_prompt'] ) && check_admin_referer( 'dwap_save_prompt' ) ) {
 	$data = array(
-		'name'                    => $_POST['prompt_name'] ?? '',
-		'system_prompt'           => $_POST['system_prompt'] ?? '',
-		'article_prompt_template' => $_POST['article_prompt_template'] ?? '',
-		'image_prompt_template'   => $_POST['image_prompt_template'] ?? '',
+		'name'                    => wp_unslash( $_POST['prompt_name'] ?? '' ),
+		'system_prompt'           => wp_unslash( $_POST['system_prompt'] ?? '' ),
+		'article_prompt_template' => wp_unslash( $_POST['article_prompt_template'] ?? '' ),
+		'image_prompt_template'   => wp_unslash( $_POST['image_prompt_template'] ?? '' ),
 		'image_prompt_simplify'   => isset( $_POST['image_prompt_simplify'] ) ? 1 : 0,
 		'is_default'              => isset( $_POST['is_default'] ) ? 1 : 0,
 		'settings'                => array(
@@ -36,7 +36,7 @@ if ( isset( $_POST['dwap_save_prompt'] ) && check_admin_referer( 'dwap_save_prom
 }
 
 $settings = $prompt ? json_decode( $prompt->settings ?? '{}', true ) : array();
-$settings = wp_parse_args( $settings, array( 'max_tokens' => 2000, 'temperature' => 0.7 ) );
+$settings = wp_parse_args( $settings, array( 'max_tokens' => 4000, 'temperature' => 0.7 ) );
 ?>
 
 <h2><?php echo $is_new ? esc_html__( 'New Prompt Template', 'dwap-ai-content' ) : esc_html__( 'Edit Prompt Template', 'dwap-ai-content' ); ?></h2>
@@ -114,7 +114,7 @@ $settings = wp_parse_args( $settings, array( 'max_tokens' => 2000, 'temperature'
 			<td>
 				<input type="number" name="max_tokens" id="max-tokens"
 					   value="<?php echo esc_attr( $settings['max_tokens'] ); ?>"
-					   min="100" max="16000" step="100" class="small-text" />
+					   min="100" max="32000" step="100" class="small-text" />
 			</td>
 		</tr>
 		<tr>

@@ -23,6 +23,13 @@ $prompts_count = count( $prompts );
 				<?php endforeach; ?>
 			</select>
 			<br><br>
+			<label for="dwap-manual-topic" style="display:block; margin-bottom:4px;">
+				<?php esc_html_e( 'Topic (optional)', 'dwap-ai-content' ); ?>
+			</label>
+			<input type="text" id="dwap-manual-topic" class="regular-text"
+				placeholder="<?php esc_attr_e( 'Leave empty to let the model pick', 'dwap-ai-content' ); ?>"
+				style="width:100%; max-width:480px;">
+			<br><br>
 			<button type="button" class="button button-primary" id="dwap-generate-btn">
 				<?php esc_html_e( 'Generate Article', 'dwap-ai-content' ); ?>
 			</button>
@@ -104,7 +111,7 @@ $prompts_count = count( $prompts );
 
 	<div class="dwap-footer">
 		<p>
-			<?php esc_html_e( 'Made by', 'dwap-ai-content' ); ?> <strong>Dmitry</strong> —
+			<?php esc_html_e( 'Made by', 'dwap-ai-content' ); ?> <strong>Dmitry  Ilyin</strong> —
 			<a href="https://dzen.ru/dmitra_ai" target="_blank" rel="noopener">Dzen</a> ·
 			<a href="https://t.me/dmitra_ai" target="_blank" rel="noopener">Telegram</a> ·
 			<a href="https://github.com/ivanHomeless/" target="_blank" rel="noopener">GitHub</a> ·

@@ -23,6 +23,7 @@ class Plugin {
 	 * Register all hooks and initialize plugin.
 	 */
 	public function run(): void {
+		add_action( 'plugins_loaded', array( Activator::class, 'maybe_upgrade_db' ) );
 		$this->set_locale();
 		$this->define_admin_hooks();
 		$this->define_scheduler();

@@ -12,6 +12,14 @@ $options = wp_parse_args( get_option( 'dwap_options', array() ), \DWAP\Admin::ge
 	<form method="post" action="options.php">
 		<?php settings_fields( 'dwap_image_settings' ); ?>
 
+		<?php // Per-provider API key storage. ?>
+		<input type="hidden" name="dwap_options[image_api_key_pixazo]" id="dwap-image-api-key-pixazo"
+			   value="<?php echo esc_attr( $options['image_api_key_pixazo'] ); ?>" />
+		<input type="hidden" name="dwap_options[image_api_key_polza]" id="dwap-image-api-key-polza"
+			   value="<?php echo esc_attr( $options['image_api_key_polza'] ); ?>" />
+		<input type="hidden" name="dwap_options[image_api_key_custom]" id="dwap-image-api-key-custom"
+			   value="<?php echo esc_attr( $options['image_api_key_custom'] ); ?>" />
+
 		<table class="form-table">
 			<tr>
 				<th scope="row">

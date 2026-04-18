@@ -39,6 +39,16 @@ services:
         docker-entrypoint.sh apache2-foreground
       "
 
+  # Triggers WP Cron every minute via HTTP (WP Cron is pseudo-cron, needs page load).
+  cron:
+    image: curlimages/curl:latest
+    restart: unless-stopped
+    depends_on:
+      - wordpress
+    entrypoint: /bin/sh
+    command: >
+      -c "while true; do curl -s http://wordpress/wp-cron.php?doing_wp_cron > /dev/null 2>&1; sleep 60; done"
+
   phpmyadmin:
     image: phpmyadmin:latest
     restart: unless-stopped

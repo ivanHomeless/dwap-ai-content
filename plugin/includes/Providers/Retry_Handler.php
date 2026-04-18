@@ -63,8 +63,11 @@ class Retry_Handler {
 					);
 				}
 
+				// Some error types override the global max_retries.
+				$effective_max = $error_info['max_retries'] ?? $max_retries;
+
 				// Last attempt — throw.
-				if ( $attempt >= $max_retries ) {
+				if ( $attempt >= $effective_max ) {
 					break;
 				}
 
@@ -117,15 +120,28 @@ class Retry_Handler {
 			);
 		}
 
-		// Rate limit: retryable with Retry-After hint.
+		// Rate limit: retryable once. Daily-quota rate limits don't resolve in 30s,
+		// so retrying 4 times just burns more of the quota for nothing.
 		if ( 429 === $code ) {
 			$retry_after = self::extract_retry_after( $message );
+			$lower       = strtolower( $message );
+			// If the error mentions "daily" or "free-models-per-day", it's a hard quota — don't retry.
+			if ( str_contains( $lower, 'daily' ) || str_contains( $lower, 'per-day' ) || str_contains( $lower, 'per day' ) ) {
+				return array(
+					'fatal'       => true,
+					'retryable'   => false,
+					'code'        => 429,
+					'message'     => __( 'Daily free quota exceeded. Wait for reset (midnight UTC) or add credits to your provider account.', 'dwap-ai-content' ),
+					'retry_after' => 0,
+				);
+			}
 			return array(
 				'fatal'       => false,
 				'retryable'   => true,
 				'code'        => 429,
-				'message'     => __( 'Rate limit exceeded. Retrying...', 'dwap-ai-content' ),
-				'retry_after' => $retry_after,
+				'message'     => $message,
+				'retry_after' => $retry_after ?: 5,
+				'max_retries' => 1,
 			);
 		}
 
@@ -143,12 +159,23 @@ class Retry_Handler {
 		// String-based detection for OpenAI PHP client exceptions (no HTTP code).
 		$lower = strtolower( $message );
 		if ( str_contains( $lower, 'rate limit' ) || str_contains( $lower, 'too many requests' ) ) {
+			// Hard daily quota — retry won't help.
+			if ( str_contains( $lower, 'daily' ) || str_contains( $lower, 'per-day' ) || str_contains( $lower, 'per day' ) ) {
+				return array(
+					'fatal'       => true,
+					'retryable'   => false,
+					'code'        => 429,
+					'message'     => __( 'Daily free quota exceeded. Wait for reset (midnight UTC) or add credits to your provider account.', 'dwap-ai-content' ),
+					'retry_after' => 0,
+				);
+			}
 			return array(
 				'fatal'       => false,
 				'retryable'   => true,
 				'code'        => 429,
 				'message'     => $message,
-				'retry_after' => self::extract_retry_after( $message ),
+				'retry_after' => self::extract_retry_after( $message ) ?: 5,
+				'max_retries' => 1,
 			);
 		}
 		if ( str_contains( $lower, 'insufficient' ) || str_contains( $lower, 'billing' ) || str_contains( $lower, 'quota' ) ) {
@@ -160,6 +187,17 @@ class Retry_Handler {
 				'retry_after' => 0,
 			);
 		}
+		// cURL network errors: transient (DNS, connection refused) — retry a couple times with longer delay.
+		if ( str_contains( $lower, 'curl error 6' ) || str_contains( $lower, 'curl error 7' ) || str_contains( $lower, 'could not resolve' ) || str_contains( $lower, 'could not connect' ) ) {
+			return array(
+				'fatal'       => false,
+				'retryable'   => true,
+				'code'        => 0,
+				'message'     => $message,
+				'retry_after' => 10,
+				'max_retries' => 2,
+			);
+		}
 		if ( str_contains( $lower, 'timeout' ) || str_contains( $lower, 'timed out' ) ) {
 			return array(
 				'fatal'       => false,
@@ -167,6 +205,17 @@ class Retry_Handler {
 				'code'        => 504,
 				'message'     => $message,
 				'retry_after' => 0,
+				'max_retries' => 1, // Timeout once is likely overloaded server — no point in 3 retries.
+			);
+		}
+		// OpenRouter upstream provider failure — wait longer so the provider can recover.
+		if ( str_contains( $lower, 'provider returned error' ) || str_contains( $lower, 'upstream provider' ) || str_contains( $lower, 'provider error' ) ) {
+			return array(
+				'fatal'       => false,
+				'retryable'   => true,
+				'code'        => 500,
+				'message'     => $message,
+				'retry_after' => 15,
 			);
 		}
 

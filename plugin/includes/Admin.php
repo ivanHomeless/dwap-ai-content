@@ -197,18 +197,36 @@ class Admin {
 			$sanitized['schedule_enabled'] = (int) $input['schedule_enabled'];
 		}
 		if ( isset( $input['schedule_frequency'] ) ) {
-			$allowed = array( 'hourly', 'twicedaily', 'daily', 'weekly' );
-			$value   = sanitize_text_field( $input['schedule_frequency'] );
-			$sanitized['schedule_frequency'] = in_array( $value, $allowed, true ) ? $value : 'daily';
-		}
-		if ( isset( $input['schedule_count'] ) ) {
+		        $allowed = array( '10min', 'hourly', 'twicedaily', 'daily', 'weekly' );
+		        $value   = sanitize_text_field( $input['schedule_frequency'] );
+		        $sanitized['schedule_frequency'] = in_array( $value, $allowed, true ) ? $value : 'daily';
+		}		if ( isset( $input['schedule_count'] ) ) {
 			$sanitized['schedule_count'] = max( 1, absint( $input['schedule_count'] ) );
 		}
 		if ( isset( $input['schedule_prompt_id'] ) ) {
-			$sanitized['schedule_prompt_id'] = absint( $input['schedule_prompt_id'] );
+		        $sanitized['schedule_prompt_id'] = absint( $input['schedule_prompt_id'] );
 		}
-		if ( isset( $input['publish_status'] ) ) {
-			$sanitized['publish_status'] = in_array( $input['publish_status'], array( 'draft', 'publish' ), true )
+		if ( isset( $input['auto_taxonomies'] ) ) {
+		        $sanitized['auto_taxonomies'] = (int) $input['auto_taxonomies'];
+		}
+		if ( isset( $input['tags_auto_create'] ) ) {
+		        $sanitized['tags_auto_create'] = (int) $input['tags_auto_create'];
+		}
+		if ( isset( $input['rss_feed_url'] ) ) {
+		        $sanitized['rss_feed_url'] = esc_url_raw( $input['rss_feed_url'] );
+		}
+		if ( isset( $input['rss_feed_urls'] ) ) {
+		        $lines = preg_split( '/\r\n|\r|\n/', (string) $input['rss_feed_urls'] );
+		        $clean = array();
+		        foreach ( $lines as $line ) {
+		                $url = esc_url_raw( trim( $line ) );
+		                if ( $url ) {
+		                        $clean[] = $url;
+		                }
+		        }
+		        $sanitized['rss_feed_urls'] = implode( "\n", $clean );
+		}
+		if ( isset( $input['publish_status'] ) ) {			$sanitized['publish_status'] = in_array( $input['publish_status'], array( 'draft', 'publish' ), true )
 				? $input['publish_status']
 				: 'draft';
 		}
@@ -233,10 +251,13 @@ class Admin {
 			'schedule_frequency' => 'daily',
 			'schedule_count'     => 1,
 			'schedule_prompt_id' => 0,
+			'auto_taxonomies'    => 1,
+			'tags_auto_create'   => 0,
+			'rss_feed_url'       => '',
+			'rss_feed_urls'      => '',
 			'publish_status'     => 'draft',
-		);
-	}
-
+			);
+			}
 	/**
 	 * Get current options merged with defaults.
 	 */
@@ -302,8 +323,9 @@ class Admin {
 		$keywords  = sanitize_text_field( $_POST['keywords'] ?? '' );
 		$language  = sanitize_text_field( $_POST['language'] ?? 'en' );
 
+		// Empty topic is intentional — the default prompt has a built-in topic-picker fallback.
 		$variables = array(
-			'topic'    => $topic ?: __( 'Write an interesting article', 'dwap-ai-content' ),
+			'topic'    => $topic,
 			'keywords' => $keywords,
 			'language' => $language,
 		);

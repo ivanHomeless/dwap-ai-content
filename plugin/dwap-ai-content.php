@@ -6,7 +6,7 @@
  * Version:           1.0.0
  * Requires at least: 5.0
  * Requires PHP:      8.2
- * Author:            Dmitry
+ * Author:            Dmitry Ilyin
  * Author URI:        https://github.com/ivanHomeless/
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants.
-define( 'DWAP_VERSION', '1.0.0' );
+define( 'DWAP_VERSION', '1.1.0' );
 define( 'DWAP_FILE', __FILE__ );
 define( 'DWAP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DWAP_URL', plugin_dir_url( __FILE__ ) );

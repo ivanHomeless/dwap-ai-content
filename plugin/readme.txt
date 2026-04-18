@@ -4,7 +4,7 @@ Tags: ai, content generation, seo, articles, openrouter, images
 Requires at least: 5.0
 Tested up to: 6.7
 Requires PHP: 8.2
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ DWAP AI Content generates complete SEO-optimized articles with featured images u
 
 **Image Generation Providers:**
 
-* Pixazo (free models: Flux Schnell, Stable Diffusion, SDXL)
+* Pixazo (free models: Flux Schnell, SDXL Lightning)
 * Polza.ai
 * Any OpenAI-compatible images API
 
@@ -62,9 +62,22 @@ Yes! Select "Custom" as provider and enter your API base URL and key.
 
 The default prompt template instructs the AI to write SEO-optimized content with proper headings, but results depend on the AI model used.
 
+= What models do you recommend for articles in Russian? =
+
+Top free models on OpenRouter for Russian-language articles:
+
+1. **z-ai/glm-4.5-air:free** — Best literary style, natural Russian. Great for blogs and creative writing.
+2. **qwen/qwen3-next-80b-a3b-instruct:free** — 80B params with thinking mode. Best for analytical longform articles.
+3. **minimax/minimax-m2.5:free** — Excellent structure and planning. Best for business and report-style content.
+4. **google/gemma-3-27b-it:free** — Universal, strong instruction following.
+5. **meta-llama/llama-3.3-70b-instruct:free** — Industry standard, stable quality.
+6. **stepfun/step-3.5-flash:free** — Fastest, great for high-volume SEO content.
+
+For images, Pixazo offers two free models: Flux Schnell (recommended) and SDXL Lightning. Both are distilled models optimized for speed and quality.
+
 == About the Author ==
 
-Created by Dmitry — fullstack & AI developer.
+Created by Dmitry Ilyin — fullstack & AI developer.
 
 * Blog (Dzen): https://dzen.ru/dmitra_ai
 * Telegram channel: https://t.me/dmitra_ai
