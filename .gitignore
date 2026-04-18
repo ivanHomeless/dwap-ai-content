@@ -79,3 +79,8 @@ docker-data/
 # WordPress SVN (Optional)  #
 # ========================= #
 .svn/
+
+# Docs
+.claude
+.CLAUDE.md
+docs/
